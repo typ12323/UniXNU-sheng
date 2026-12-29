@@ -195,6 +195,13 @@ jobs:
             device/drivers/Ath12kWifi/deps
             device/.cache/firmware
 
+      # Drop the cached Data seed so prepare-macos-install.py regenerates it with the board's
+      # data_gib (100 GiB for the 128 GiB dual-system partition). A preserved seed keeps the
+      # previous run's container size and ignores the new --gib value.
+      - name: Drop cached Data seed
+        run: |
+          rm -f "${{ steps.refs.outputs.work_dir }}/runtime/data.dbr"
+
       - name: Install build tools
         run: |
           brew install dtc llvm lld cmake mtools ninja bison pkgconf rustup unifdef openssl@3 zstd blacktop/tap/ipsw glslang
