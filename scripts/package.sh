@@ -266,6 +266,30 @@ if [ "$DRY_RUN" = 1 ]; then
   exit 0
 fi
 
+# Dual-boot (branch dualboot-unixnu): Android keeps the GPT name "userdata",
+# so point the macOS root lookup at the carved "unixnu" partition instead.
+# ShengUfs hardcodes the name in RootLayout.h with no build switch; rewrite
+# that one exact line and fail loudly if upstream rewords it.
+python3 - "$DEVICE/drivers/ShengUfs/RootLayout.h" <<'PYEOF'
+import sys
+from pathlib import Path
+path = Path(sys.argv[1])
+text = path.read_text()
+old = 'static const char wanted[] = "userdata";'
+new = 'static const char wanted[] = "unixnu";'
+if new in text:
+    print("root partition name already unixnu")
+elif old in text:
+    path.write_text(text.replace(old, new, 1))
+    print("root partition name rewritten: userdata -> unixnu")
+else:
+    raise SystemExit(f"wanted[] line not found in {path}; upstream reworded it")
+PYEOF
+
+# Force a fresh Data seed sized by UNIXNU_DATA_GIB/board.toml; a cached seed
+# may carry the old 210 GiB reservation that does not fit the 128 GiB partition.
+find "$ROOT/out/sheng" -type f \( -path '*/runtime/data.dbr' -o -path '*/runtime/inputs.json' \) -delete 2>/dev/null || true
+
 # Prepare Ath12kWifi upstream Linux driver sources when Wi-Fi is enabled.
 WIFI_FETCH="$DEVICE/drivers/Ath12kWifi/tools/fetch-sources.py"
 if [ "$NO_DEPS" = 0 ] && [ -f "$WIFI_FETCH" ]; then
