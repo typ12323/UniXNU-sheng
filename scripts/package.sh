@@ -283,6 +283,26 @@ if [ "$SKIP_EXTRACT" = 0 ] && [ -f "$DEVICE/scripts/extract-files.py" ]; then
   fi
 fi
 
+# Dual-boot (branch dualboot-unixnu): Android keeps the GPT name "userdata",
+# so point the macOS root lookup at the carved "unixnu" partition instead.
+# ShengUfs hardcodes the name in RootLayout.h with no build switch; rewrite
+# that one exact line and fail loudly if upstream rewords it.
+python3 - "$DEVICE/drivers/ShengUfs/RootLayout.h" <<'PYEOF'
+import sys
+from pathlib import Path
+path = Path(sys.argv[1])
+text = path.read_text()
+old = 'static const char wanted[] = "userdata";'
+new = 'static const char wanted[] = "unixnu";'
+if new in text:
+    print("root partition name already unixnu")
+elif old in text:
+    path.write_text(text.replace(old, new, 1))
+    print("root partition name rewritten: userdata -> unixnu")
+else:
+    raise SystemExit(f"wanted[] line not found in {path}; upstream reworded it")
+PYEOF
+
 run_unixnu() {
   if [ -n "$DEFCONFIG_OVERRIDE" ]; then
     python3 - "$ROOT" "$DEVICE" "$DEFCONFIG_OVERRIDE" "$@" <<'PY'

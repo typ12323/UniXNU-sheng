@@ -299,7 +299,7 @@ ramdisk_max_bytes = 199229440
 "SoftwareAES" = "build-gop-legacy-display-27.py"
 
 ["os_overrides"."macos-27.3-26C5035r"."payload"]
-"timeout" = 1
+"timeout" = 10
 # The macOS kernel collection, Data seed, and GPU addon (NativeMetal direct Adreno 740 Metal plugin, zlib-compressed).
 # iPadOS 17 and 26 images boot on this device with 208 MiB.
 "size_mib" = 256
@@ -373,7 +373,7 @@ ramdisk_max_bytes = 199229440
 "skip_setup" = true
 # The persistent Data store sits below the 1 GiB log reserve at the end of userdata and must clear the root image
 # (16.4 GiB with OS, SystemOS, App and their .vroot tables). 215 GiB overlapped it by 36 MiB; 210 GiB leaves 5 GiB.
-"data_gib" = 210
+"data_gib" = 100
 # The owner apfs_boot_util for the read-only root container (launchd mount-phase-1/2), with apfs-boot-shim=1.
 "boot_shims" = true
 # Mode B Stock Dolby DAP + CS35L43 HALO DSP audio server plug-in in /Library/Audio/Plug-Ins/HAL (Library/ files of addon).
