@@ -286,9 +286,6 @@ else:
     raise SystemExit(f"wanted[] line not found in {path}; upstream reworded it")
 PYEOF
 
-# Force a fresh Data seed sized by UNIXNU_DATA_GIB/board.toml; a cached seed
-# may carry the old 210 GiB reservation that does not fit the 128 GiB partition.
-find "$ROOT/out/sheng" -type f \( -path '*/runtime/data.dbr' -o -path '*/runtime/inputs.json' \) -delete 2>/dev/null || true
 
 # Prepare Ath12kWifi upstream Linux driver sources when Wi-Fi is enabled.
 WIFI_FETCH="$DEVICE/drivers/Ath12kWifi/tools/fetch-sources.py"
